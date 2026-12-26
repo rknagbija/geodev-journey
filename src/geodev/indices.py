@@ -9,6 +9,7 @@ import argparse
 
 import numpy as np
 import rasterio
+from rasterio.windows import Window
 
 
 def normalized_difference(a, b, nodata=None):
@@ -66,6 +67,52 @@ def index_from_file(input_path, output_path, index, bands):
 
     return result
 
+def index_from_file_windowed(input_path, output_path, index, bands, block_size=1024):
+    """Compute an index block by block, so memory use stays small for any file size.
+
+    Returns streaming statistics: count, min, max, mean and positive_share.
+    """
+    role_a, role_b = INDICES[index]
+
+    count = 0
+    total = 0.0
+    minimum = np.inf
+    maximum = -np.inf
+    positive = 0
+
+    with rasterio.open(input_path) as src:
+        profile = src.profile
+        profile.update(count=1, dtype="float32", nodata=np.nan, compress="deflate", predictor=3)
+
+        with rasterio.open(output_path, "w", **profile) as dst:
+            for row in range(0, src.height, block_size):
+                for col in range(0, src.width, block_size):
+                    window = Window(col, row,
+                                    min(block_size, src.width - col),
+                                    min(block_size, src.height - row))
+
+                    a = src.read(bands[role_a], window=window)
+                    b = src.read(bands[role_b], window=window)
+                    result = normalized_difference(a, b, src.nodata)
+                    dst.write(result, 1, window=window)
+
+                    values = result[~np.isnan(result)]
+                    if values.size:
+                        count += values.size
+                        total += values.sum(dtype="float64")
+                        minimum = min(minimum, values.min())
+                        maximum = max(maximum, values.max())
+                        positive += (values > 0).sum()
+
+            dst.set_band_description(1, index.upper())
+
+    return {
+        "count": count,
+        "min": float(minimum),
+        "max": float(maximum),
+        "mean": total / count if count else float("nan"),
+        "positive_share": positive / count if count else float("nan"),
+    }
 
 def main():
     parser = argparse.ArgumentParser(description="Compute a normalized difference index.")
@@ -76,21 +123,18 @@ def main():
     parser.add_argument("--green", type=int, default=2, help="Green band number (default: 2)")
     parser.add_argument("--red", type=int, default=3, help="Red band number (default: 3)")
     parser.add_argument("--nir", type=int, default=7, help="NIR band number (default: 7)")
+    parser.add_argument("--block-size", type=int, default=1024,
+                        help="Process the raster in blocks of this many pixels (default: 1024)")
     args = parser.parse_args()
 
     bands = {"green": args.green, "red": args.red, "nir": args.nir}
-    result = index_from_file(args.input, args.output, args.index, bands)
+    stats = index_from_file_windowed(args.input, args.output, args.index, bands, args.block_size)
 
-    valid = result[~np.isnan(result)]
     name = args.index.upper()
-    print(f"Valid pixels:  {valid.size:,}")
-    print(f"{name} min:    {valid.min():.3f}")
-    print(f"{name} max:    {valid.max():.3f}")
-    print(f"{name} mean:   {valid.mean():.3f}")
-    print(f"Pixels > 0:    {(valid > 0).mean() * 100:.1f}%")
+    print(f"Valid pixels:  {stats['count']:,}")
+    print(f"{name} min:    {stats['min']:.3f}")
+    print(f"{name} max:    {stats['max']:.3f}")
+    print(f"{name} mean:   {stats['mean']:.3f}")
+    print(f"Pixels > 0:    {stats['positive_share'] * 100:.1f}%")
     print(f"Saved: {args.output}")
-
-
-if __name__ == "__main__":
-    main()
     

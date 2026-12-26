@@ -1,6 +1,10 @@
 """Tests for the normalized difference indices."""
 
 import numpy as np
+import rasterio
+from rasterio.transform import from_origin
+
+from geodev.indices import index_from_file, index_from_file_windowed
 
 from geodev.indices import calculate_ndvi, calculate_ndwi, normalized_difference
 
@@ -24,4 +28,25 @@ def test_ndvi_uses_normalized_difference():
     red = np.array([[1000, 1500]], dtype="uint16")
     nir = np.array([[3000, 2500]], dtype="uint16")
     assert np.allclose(calculate_ndvi(red, nir), normalized_difference(nir, red))
+
+def test_windowed_matches_whole_file(tmp_path):
+    """Windowed processing must give exactly the same result, including at uneven edges."""
+    rng = np.random.default_rng(42)
+    data = rng.integers(1, 5000, size=(3, 10, 7)).astype("uint16")   # 3 bands, 10 x 7 pixels
+    path = tmp_path / "input.tif"
+    with rasterio.open(path, "w", driver="GTiff", width=7, height=10, count=3,
+                       dtype="uint16", crs="EPSG:32630",
+                       transform=from_origin(0, 100, 10, 10), nodata=0) as dst:
+        dst.write(data)
+
+    bands = {"green": 1, "red": 2, "nir": 3}
+    whole = index_from_file(str(path), str(tmp_path / "whole.tif"), "ndvi", bands)
+    stats = index_from_file_windowed(str(path), str(tmp_path / "win.tif"), "ndvi", bands,
+                                     block_size=4)
+    with rasterio.open(tmp_path / "win.tif") as src:
+        windowed = src.read(1)
+
+    assert np.allclose(whole, windowed, equal_nan=True)
+    assert np.isclose(stats["mean"], np.nanmean(whole))
+    assert stats["count"] == np.count_nonzero(~np.isnan(whole))
     

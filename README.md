@@ -33,7 +33,7 @@ geodev-ndvi input.tif output.tif --red 3 --nir 7
 - Day 13 (25 Dec 2026): Explored the full-district NDVI in a Jupyter notebook: statistics, histogram, data-driven colour stretch, area per vegetation class and the zonal grid; interpreted patterns with local knowledge (seasonal farmland, towns along the main road, sacred groves).
 - Day 14 (26 Dec 2026): Review quiz (5/6). Added NDWI via a shared `normalized_difference` function (DRY), a general `geodev-index` command, and NDWI tests; `geodev-ndvi` kept for backward compatibility. Package version 0.3.0.
 - Day 15 (26 Dec 2026): Added windowed (block-by-block) processing with streaming statistics, so index calculation works on rasters larger than memory; measured peak memory whole-file vs windowed; test proves identical results including uneven edge blocks. `geodev-index` now uses windows by default. Package version 0.4.0.
-- Day 16 (27 Dec 2026): Built a monthly NDVI time series for 2025 from STAC (xarray resample, 60 m), with cloud-free coverage per month, comparing the whole district, the south-western farmland and the stream cell.
+- - Day 16 (27 Dec 2026): Monthly NDVI time series for 2025 from STAC: dry-season low (Jan–Mar), peak in Sep–Oct, farmland varies most, stream stays green; August removed for cloud cover. Found and fixed two silent bugs (clip zero-fill, wrong per-scene offset) by checking against earlier results.
 
 
 

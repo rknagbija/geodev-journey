@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "geodev"
-version = "0.4.0"
+version = "0.5.0"
 description = "Geospatial tools from my geodev-journey: NDVI, zonal statistics and STAC workflows"
 authors = [{ name = "Raymond Kwame Nagbija" }]
 requires-python = ">=3.10"

@@ -10,6 +10,7 @@ import argparse
 import numpy as np
 import rasterio
 from rasterio.windows import Window
+from geodev.wavelengths import nearest_band, read_wavelengths
 
 
 def normalized_difference(a, b, nodata=None):
@@ -114,6 +115,21 @@ def index_from_file_windowed(input_path, output_path, index, bands, block_size=1
         "positive_share": positive / count if count else float("nan"),
     }
 
+def resolve_bands(args):
+    """Return band numbers, looked up by wavelength where --*-nm options are given."""
+    bands = {"green": args.green, "red": args.red, "nir": args.nir}
+    targets = {"green": args.green_nm, "red": args.red_nm, "nir": args.nir_nm}
+
+    if any(target is not None for target in targets.values()):
+        wavelengths = read_wavelengths(args.input, args.wavelengths)
+        for role, target in targets.items():
+            if target is not None:
+                bands[role] = nearest_band(wavelengths, target, args.max_diff_nm)
+                chosen = wavelengths[bands[role] - 1]
+                print(f"{role:>5}: band {bands[role]} ({chosen:.1f} nm, asked for {target:.0f} nm)")
+    return bands
+
+
 def main():
     parser = argparse.ArgumentParser(description="Compute a normalized difference index.")
     parser.add_argument("input", help="Path to the input multiband GeoTIFF")
@@ -123,11 +139,22 @@ def main():
     parser.add_argument("--green", type=int, default=2, help="Green band number (default: 2)")
     parser.add_argument("--red", type=int, default=3, help="Red band number (default: 3)")
     parser.add_argument("--nir", type=int, default=7, help="NIR band number (default: 7)")
+    parser.add_argument("--green-nm", type=float, help="Choose the green band by wavelength (nm)")
+    parser.add_argument("--red-nm", type=float, help="Choose the red band by wavelength (nm)")
+    parser.add_argument("--nir-nm", type=float, help="Choose the NIR band by wavelength (nm)")
+    parser.add_argument("--wavelengths",
+                        help="CSV with columns band, wavelength_nm (if not in the raster metadata)")
+    parser.add_argument("--max-diff-nm", type=float, default=20,
+                        help="Maximum allowed distance to the nearest band in nm (default: 20)")
     parser.add_argument("--block-size", type=int, default=1024,
                         help="Process the raster in blocks of this many pixels (default: 1024)")
     args = parser.parse_args()
 
-    bands = {"green": args.green, "red": args.red, "nir": args.nir}
+    try:
+        bands = resolve_bands(args)
+    except ValueError as error:
+        raise SystemExit(f"Error: {error}")
+
     stats = index_from_file_windowed(args.input, args.output, args.index, bands, args.block_size)
 
     name = args.index.upper()
@@ -137,4 +164,3 @@ def main():
     print(f"{name} mean:   {stats['mean']:.3f}")
     print(f"Pixels > 0:    {stats['positive_share'] * 100:.1f}%")
     print(f"Saved: {args.output}")
-    

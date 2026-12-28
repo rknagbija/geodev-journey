@@ -34,6 +34,8 @@ geodev-ndvi input.tif output.tif --red 3 --nir 7
 - Day 14 (26 Dec 2026): Review quiz (5/6). Added NDWI via a shared `normalized_difference` function (DRY), a general `geodev-index` command, and NDWI tests; `geodev-ndvi` kept for backward compatibility. Package version 0.3.0.
 - Day 15 (26 Dec 2026): Added windowed (block-by-block) processing with streaming statistics, so index calculation works on rasters larger than memory; measured peak memory whole-file vs windowed; test proves identical results including uneven edge blocks. `geodev-index` now uses windows by default. Package version 0.4.0.
 - - Day 16 (27 Dec 2026): Monthly NDVI time series for 2025 from STAC: dry-season low (Jan–Mar), peak in Sep–Oct, farmland varies most, stream stays green; August removed for cloud cover. Found and fixed two silent bugs (clip zero-fill, wrong per-scene offset) by checking against earlier results.
+- Day 17 (28 Dec 2026): Bands can now be selected by wavelength (`--red-nm`, `--nir-nm`, ...) from raster metadata or a CSV, with a safety check that refuses bands more than 20 nm away. Tested on Sentinel-2 (10 bands) and DESIS hyperspectral (235 bands, 402–999.5 nm; NDVI mean 0.86 over 242 km² of forest). Package version 0.5.0.
+
 
 
 

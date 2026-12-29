@@ -40,10 +40,12 @@ def calculate_ndwi(green, nir, nodata=None):
     return normalized_difference(green, nir, nodata)
 
 
+
 # Which bands each index needs, in the order (a, b) of the formula
 INDICES = {
     "ndvi": ("nir", "red"),
     "ndwi": ("green", "nir"),
+    "ndre": ("nir", "rededge"),
 }
 
 
@@ -117,8 +119,9 @@ def index_from_file_windowed(input_path, output_path, index, bands, block_size=1
 
 def resolve_bands(args):
     """Return band numbers, looked up by wavelength where --*-nm options are given."""
-    bands = {"green": args.green, "red": args.red, "nir": args.nir}
-    targets = {"green": args.green_nm, "red": args.red_nm, "nir": args.nir_nm}
+    bands = {"green": args.green, "red": args.red, "nir": args.nir, "rededge": args.rededge}
+    targets = {"green": args.green_nm, "red": args.red_nm, "nir": args.nir_nm,
+               "rededge": args.rededge_nm}
 
     if any(target is not None for target in targets.values()):
         wavelengths = read_wavelengths(args.input, args.wavelengths)
@@ -139,9 +142,13 @@ def main():
     parser.add_argument("--green", type=int, default=2, help="Green band number (default: 2)")
     parser.add_argument("--red", type=int, default=3, help="Red band number (default: 3)")
     parser.add_argument("--nir", type=int, default=7, help="NIR band number (default: 7)")
+    parser.add_argument("--rededge", type=int, default=4,
+                        help="Red-edge band number (default: 4)")
     parser.add_argument("--green-nm", type=float, help="Choose the green band by wavelength (nm)")
     parser.add_argument("--red-nm", type=float, help="Choose the red band by wavelength (nm)")
     parser.add_argument("--nir-nm", type=float, help="Choose the NIR band by wavelength (nm)")
+    parser.add_argument("--rededge-nm", type=float,
+                        help="Choose the red-edge band by wavelength (nm)")
     parser.add_argument("--wavelengths",
                         help="CSV with columns band, wavelength_nm (if not in the raster metadata)")
     parser.add_argument("--max-diff-nm", type=float, default=20,
@@ -164,3 +171,4 @@ def main():
     print(f"{name} mean:   {stats['mean']:.3f}")
     print(f"Pixels > 0:    {stats['positive_share'] * 100:.1f}%")
     print(f"Saved: {args.output}")
+    

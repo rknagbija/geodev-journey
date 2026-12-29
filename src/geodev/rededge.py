@@ -39,26 +39,34 @@ def red_edge_position(r670, r700, r740, r780, w700=700.0, w740=740.0):
     return result
 
 
-
 def main():
     parser = argparse.ArgumentParser(description="Compute the red-edge position (REP) in nm.")
     parser.add_argument("input", help="Path to the input multiband raster")
     parser.add_argument("output", help="Path for the output REP GeoTIFF")
-    parser.add_argument("--wavelengths",
-                        help="CSV with columns band, wavelength_nm (if not in the raster metadata)")
-    parser.add_argument("--max-diff-nm", type=float, default=20,
-                        help="Maximum allowed distance to the nearest band in nm (default: 20)")
-    parser.add_argument("--block-size", type=int, default=1024,
-                        help="Process the raster in blocks of this many pixels (default: 1024)")
+    parser.add_argument(
+        "--wavelengths", help="CSV with columns band, wavelength_nm (if not in the raster metadata)"
+    )
+    parser.add_argument(
+        "--max-diff-nm",
+        type=float,
+        default=20,
+        help="Maximum allowed distance to the nearest band in nm (default: 20)",
+    )
+    parser.add_argument(
+        "--block-size",
+        type=int,
+        default=1024,
+        help="Process the raster in blocks of this many pixels (default: 1024)",
+    )
     args = parser.parse_args()
 
     try:
         wavelengths = read_wavelengths(args.input, args.wavelengths)
         bands = [nearest_band(wavelengths, target, args.max_diff_nm) for target in REP_TARGETS_NM]
     except ValueError as error:
-        raise SystemExit(f"Error: {error}")
+        raise SystemExit(f"Error: {error}") from None
 
-    for target, band in zip(REP_TARGETS_NM, bands):
+    for target, band in zip(REP_TARGETS_NM, bands, strict=True):
         print(f"{target} nm -> band {band} ({wavelengths[band - 1]:.1f} nm)")
 
     w700 = wavelengths[bands[1] - 1]

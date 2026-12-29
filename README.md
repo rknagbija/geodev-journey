@@ -36,12 +36,4 @@ geodev-ndvi input.tif output.tif --red 3 --nir 7
 - - Day 16 (27 Dec 2026): Monthly NDVI time series for 2025 from STAC: dry-season low (Jan–Mar), peak in Sep–Oct, farmland varies most, stream stays green; August removed for cloud cover. Found and fixed two silent bugs (clip zero-fill, wrong per-scene offset) by checking against earlier results.
 - Day 17 (28 Dec 2026): Bands can now be selected by wavelength (`--red-nm`, `--nir-nm`, ...) from raster metadata or a CSV, with a safety check that refuses bands more than 20 nm away. Tested on Sentinel-2 (10 bands) and DESIS hyperspectral (235 bands, 402–999.5 nm; NDVI mean 0.86 over 242 km² of forest). Package version 0.5.0.
 - Day 18 (29 Dec 2026): Added red-edge indices: NDRE (`geodev-index --index ndre`) and the red-edge position (`geodev-rep`, linear four-point method, extrapolated values set to NaN), with a reusable `apply_windowed` helper and tests on artificial spectra. DESIS (June, Bavarian Forest): NDVI 0.859, NDRE 0.635, REP 722 nm (712–739 nm). Package version 0.6.0.
-
-
-
-
-
-
-
-
-
+- Day 19 (29 Dec 2026): Code quality: ruff for linting and formatting (configured in pyproject.toml), type hints on the core functions, an explicit public API (`__all__`), pre-commit hooks (ruff, newline and whitespace fixes, YAML check, large-file guard) and a ruff style check in CI.

@@ -14,9 +14,18 @@ CRS = "EPSG:32630"
 
 def write_raster(path, data):
     """Write a small float32 GeoTIFF with 10 m pixels, top-left corner at (0, 40)."""
-    with rasterio.open(path, "w", driver="GTiff", width=data.shape[1], height=data.shape[0],
-                       count=1, dtype="float32", crs=CRS,
-                       transform=from_origin(0, 40, 10, 10), nodata=np.nan) as dst:
+    with rasterio.open(
+        path,
+        "w",
+        driver="GTiff",
+        width=data.shape[1],
+        height=data.shape[0],
+        count=1,
+        dtype="float32",
+        crs=CRS,
+        transform=from_origin(0, 40, 10, 10),
+        nodata=np.nan,
+    ) as dst:
         dst.write(data.astype("float32"), 1)
     return str(path)
 
@@ -50,10 +59,9 @@ def test_zonal_means_match_known_values(boundary, tmp_path):
 def test_cell_without_data_is_flagged(boundary, tmp_path):
     """A cell whose pixels are all NaN must get coverage 0 % and a NaN mean."""
     data = np.full((4, 4), 0.5)
-    data[0:2, 0:2] = np.nan          # top-left cell has no data
+    data[0:2, 0:2] = np.nan  # top-left cell has no data
     raster = write_raster(tmp_path / "test.tif", data)
     result = zonal_summary(make_grid(boundary, cell_size=20), raster)
 
     assert (result["coverage_pct"] == 0).sum() == 1
     assert result["value_mean"].isna().sum() == 1
-    

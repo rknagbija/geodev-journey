@@ -26,9 +26,17 @@ def test_nearest_band_refuses_when_too_far():
 def test_read_wavelengths_from_csv(tmp_path):
     """Wavelengths are read from a CSV and must match the raster's band count."""
     raster = tmp_path / "image.tif"
-    with rasterio.open(raster, "w", driver="GTiff", width=2, height=2, count=3,
-                       dtype="uint16", crs="EPSG:32630",
-                       transform=from_origin(0, 20, 10, 10)) as dst:
+    with rasterio.open(
+        raster,
+        "w",
+        driver="GTiff",
+        width=2,
+        height=2,
+        count=3,
+        dtype="uint16",
+        crs="EPSG:32630",
+        transform=from_origin(0, 20, 10, 10),
+    ) as dst:
         dst.write(np.ones((3, 2, 2), dtype="uint16"))
 
     csv = tmp_path / "wavelengths.csv"
@@ -39,12 +47,19 @@ def test_read_wavelengths_from_csv(tmp_path):
 def test_read_wavelengths_from_metadata_in_micrometres(tmp_path):
     """Wavelengths stored in the raster metadata in µm are converted to nm."""
     raster = tmp_path / "image.tif"
-    with rasterio.open(raster, "w", driver="GTiff", width=2, height=2, count=2,
-                       dtype="uint16", crs="EPSG:32630",
-                       transform=from_origin(0, 20, 10, 10)) as dst:
+    with rasterio.open(
+        raster,
+        "w",
+        driver="GTiff",
+        width=2,
+        height=2,
+        count=2,
+        dtype="uint16",
+        crs="EPSG:32630",
+        transform=from_origin(0, 20, 10, 10),
+    ) as dst:
         dst.write(np.ones((2, 2, 2), dtype="uint16"))
         dst.update_tags(1, wavelength="0.665")
         dst.update_tags(2, wavelength="0.842")
 
     assert np.allclose(read_wavelengths(raster), [665, 842])
-    

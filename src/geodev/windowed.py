@@ -22,9 +22,12 @@ def apply_windowed(input_path, output_path, band_numbers, func, description, blo
         with rasterio.open(output_path, "w", **profile) as dst:
             for row in range(0, src.height, block_size):
                 for col in range(0, src.width, block_size):
-                    window = Window(col, row,
-                                    min(block_size, src.width - col),
-                                    min(block_size, src.height - row))
+                    window = Window(
+                        col,
+                        row,
+                        min(block_size, src.width - col),
+                        min(block_size, src.height - row),
+                    )
 
                     arrays = [src.read(band, window=window) for band in band_numbers]
                     result = func(*arrays).astype("float32")

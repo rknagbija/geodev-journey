@@ -8,7 +8,7 @@ import rasterio
 
 from geodev.indices import index_from_file, index_from_file_windowed
 
-INPUT = "data/nanumba_s2_janfeb2026.tif"      # the original 444 MB Float64 GEE export
+INPUT = "data/nanumba_s2_janfeb2026.tif"  # the original 444 MB Float64 GEE export
 BANDS = {"green": 2, "red": 3, "nir": 7}
 
 
@@ -27,8 +27,14 @@ whole_mb, whole_s = measure(index_from_file, INPUT, "data/ndvi_whole.tif", "ndvi
 print(f"Whole file: peak memory {whole_mb:8.1f} MB, time {whole_s:5.1f} s")
 
 for block in (2048, 512, 256):
-    win_mb, win_s = measure(index_from_file_windowed, INPUT, f"data/ndvi_win_{block}.tif",
-                            "ndvi", BANDS, block_size=block)
+    win_mb, win_s = measure(
+        index_from_file_windowed,
+        INPUT,
+        f"data/ndvi_win_{block}.tif",
+        "ndvi",
+        BANDS,
+        block_size=block,
+    )
     print(f"Windowed {block:>4}: peak memory {win_mb:8.1f} MB, time {win_s:5.1f} s")
 
 # Do both methods give the same result?

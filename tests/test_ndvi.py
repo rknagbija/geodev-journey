@@ -37,4 +37,3 @@ def test_negative_reflectance_is_masked():
     ndvi = calculate_ndvi(red, nir)
     assert np.isnan(ndvi[0, 0])
     assert np.isclose(ndvi[0, 1], 0.5)
-    

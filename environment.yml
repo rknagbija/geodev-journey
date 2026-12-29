@@ -13,6 +13,8 @@ dependencies:
   - odc-stac
   - dask
   - rioxarray
-  - pytest
   - pip
-  
+  - pytest
+  - openpyxl
+  - ruff
+  - pre-commit

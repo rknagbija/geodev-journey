@@ -8,10 +8,12 @@ EXPECTED_BANDS = 235
 
 table = pd.read_excel(EXCEL)
 
-csv_table = pd.DataFrame({
-    "band": table["Band No"].str.extract(r"(\d+)")[0].astype(int),
-    "wavelength_nm": table["Central Wavelength"].astype(float),
-}).sort_values("band")
+csv_table = pd.DataFrame(
+    {
+        "band": table["Band No"].str.extract(r"(\d+)")[0].astype(int),
+        "wavelength_nm": table["Central Wavelength"].astype(float),
+    }
+).sort_values("band")
 
 if len(csv_table) != EXPECTED_BANDS:
     raise SystemExit(f"Expected {EXPECTED_BANDS} bands, found {len(csv_table)}.")

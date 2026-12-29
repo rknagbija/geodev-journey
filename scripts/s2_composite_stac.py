@@ -11,20 +11,24 @@ from pystac_client import Client
 BOUNDARY = "data/Nanumbasouth/Nanumba_South_boundary_GEE.geojson"
 STAC_URL = "https://earth-search.aws.element84.com/v1"
 DATES = "2026-01-01/2026-02-28"
-MAX_CLOUD = 10                 # percent, per scene
+MAX_CLOUD = 10  # percent, per scene
 OUTPUT = "data/nanumba_s2_stac_composite.tif"
-VALID_SCL = [4, 5, 6, 7]       # vegetation, bare soil, water, unclassified
+VALID_SCL = [4, 5, 6, 7]  # vegetation, bare soil, water, unclassified
 
 # ---- 1. Search ----
 district = gpd.read_file(BOUNDARY).to_crs(epsg=4326)
 bbox = list(district.total_bounds)
 
-items = Client.open(STAC_URL).search(
-    collections=["sentinel-2-l2a"],
-    bbox=bbox,
-    datetime=DATES,
-    query={"eo:cloud_cover": {"lt": MAX_CLOUD}},
-).item_collection()
+items = (
+    Client.open(STAC_URL)
+    .search(
+        collections=["sentinel-2-l2a"],
+        bbox=bbox,
+        datetime=DATES,
+        query={"eo:cloud_cover": {"lt": MAX_CLOUD}},
+    )
+    .item_collection()
+)
 print(f"Scenes found: {len(items)}")
 
 # ---- 2. Offset ----
@@ -50,10 +54,12 @@ red = ds["red"].astype("float32").where(clear & (ds["red"] > 0)) + shift
 nir = ds["nir"].astype("float32").where(clear & (ds["nir"] > 0)) + shift
 
 # ---- 5. Median composite over time, clipped to the district ----
-composite = xr.Dataset({
-    "red": red.chunk({"time": -1}).median("time"),
-    "nir": nir.chunk({"time": -1}).median("time"),
-})
+composite = xr.Dataset(
+    {
+        "red": red.chunk({"time": -1}).median("time"),
+        "nir": nir.chunk({"time": -1}).median("time"),
+    }
+)
 composite = composite.rio.write_crs("EPSG:32630").rio.write_nodata(float("nan"))
 composite = composite.rio.clip(district.to_crs(epsg=32630).geometry)
 

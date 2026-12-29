@@ -18,8 +18,12 @@ def test_rep_known_value():
 
 def test_rep_shifts_to_shorter_wavelengths_under_stress():
     """Chlorophyll loss raises R670 and R700: the red edge moves to shorter wavelengths."""
-    healthy = red_edge_position(np.array([400]), np.array([1000]), np.array([3400]), np.array([4000]))
-    stressed = red_edge_position(np.array([600]), np.array([1400]), np.array([3000]), np.array([3600]))
+    healthy = red_edge_position(
+        np.array([400]), np.array([1000]), np.array([3400]), np.array([4000])
+    )
+    stressed = red_edge_position(
+        np.array([600]), np.array([1400]), np.array([3000]), np.array([3600])
+    )
     assert stressed[0] < healthy[0]
 
 
@@ -33,4 +37,3 @@ def test_rep_is_nan_when_extrapolating():
     """R740 only slightly above R700 makes the formula explode: the result must be NaN."""
     rep = red_edge_position(np.array([400]), np.array([1000]), np.array([1010]), np.array([4000]))
     assert np.isnan(rep[0])
-    

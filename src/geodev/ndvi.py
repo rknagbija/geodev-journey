@@ -11,6 +11,7 @@ import rasterio
 
 from geodev.indices import calculate_ndvi
 
+
 def ndvi_from_file(input_path, output_path, red_band, nir_band):
     """Read a GeoTIFF, compute NDVI and save it as a new GeoTIFF."""
     with rasterio.open(input_path) as src:

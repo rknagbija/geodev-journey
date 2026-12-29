@@ -1,11 +1,13 @@
 """Select raster bands by wavelength instead of by band number."""
 
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
 import rasterio
 
 
-def read_wavelengths(raster_path, csv_path=None):
+def read_wavelengths(raster_path: str | Path, csv_path: str | Path | None = None) -> np.ndarray:
     """Return the centre wavelength (nm) of every band of a raster.
 
     Uses a CSV (columns: band, wavelength_nm) if given, otherwise the
@@ -30,12 +32,14 @@ def read_wavelengths(raster_path, csv_path=None):
             "Provide a CSV with --wavelengths (columns: band, wavelength_nm)."
         )
 
-    if wavelengths.max() < 10:       # values given in micrometres, convert to nm
+    if wavelengths.max() < 10:  # values given in micrometres, convert to nm
         wavelengths = wavelengths * 1000
     return wavelengths
 
 
-def nearest_band(wavelengths, target_nm, max_diff_nm=20):
+def nearest_band(
+    wavelengths: np.ndarray | list[float], target_nm: float, max_diff_nm: float = 20
+) -> int:
     """Return the 1-based number of the band closest to target_nm.
 
     Raises ValueError if no band lies within max_diff_nm of the target.

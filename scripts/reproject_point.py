@@ -11,4 +11,3 @@ x, y = transformer.transform(lon, lat)
 
 print(f"WGS84:   lon = {lon}, lat = {lat}")
 print(f"UTM 33N: x = {x:.1f} m, y = {y:.1f} m")
-

@@ -1,20 +1,86 @@
 # geodev-journey
-![Tests](https://github.com/rknagbija/geodev-journey/actions/workflows/tests.yml/badge.svg)
-My path from remote sensing researcher to geospatial software developer.
-1 hour a day, starting 21 December 2026.
-## Installation
 
+![Tests](https://github.com/rknagbija/geodev-journey/actions/workflows/tests.yml/badge.svg)
+
+**geodev** is a Python package for remote sensing analysis: spectral indices (NDVI, NDWI, NDRE), the red-edge position for hyperspectral data, wavelength-based band selection, zonal statistics on grids, and memory-efficient windowed processing of large rasters.
+
+It grew out of my daily learning journey from remote sensing researcher to geospatial software developer (1 hour a day, starting 21 December 2026), and is tested on Sentinel-2 imagery of Nanumba South (Northern Ghana) and DESIS hyperspectral imagery of the Bavarian Forest National Park.
+
+## Features
+- **Spectral indices:** NDVI, NDWI and NDRE through one shared `normalized_difference` function, with NoData and negative-reflectance masking
+- **Hyperspectral support:** choose bands by wavelength (nm) instead of band number, from a CSV file or the raster metadata
+- **Red-edge position (REP):** linear four-point method (Guyot & Baret, 1988), a sensitive indicator of vegetation stress
+- **Windowed processing:** handles rasters larger than memory block by block (1,428 MB → 3.5 MB in a test, with identical results)
+- **Zonal statistics:** build a grid over a boundary and summarise a raster per cell, with coverage checks
+- **Command-line tools:** `geodev-ndvi`, `geodev-index`, `geodev-zonal`, `geodev-rep`
+- **Quality:** 20 automated tests, ruff linting and formatting, pre-commit hooks and GitHub Actions CI
+
+## Installation
 ```bash
 git clone https://github.com/rknagbija/geodev-journey.git
 cd geodev-journey
-pip install -e .
+conda env create -f environment.yml
+conda activate geodev
+pip install -e . --no-deps
 ```
 
-Compute NDVI from any multiband GeoTIFF:
+## Usage
 
+### Command line
+| Command | What it does |
+|---|---|
+| `geodev-ndvi` | NDVI from a multiband raster |
+| `geodev-index` | NDVI, NDWI or NDRE, with bands chosen by number or by wavelength, processed in blocks |
+| `geodev-rep` | Red-edge position from a hyperspectral raster |
+| `geodev-zonal` | Grid over a boundary with zonal statistics per cell |
+
+Compute NDVI from any multiband GeoTIFF:
 ```bash
 geodev-ndvi input.tif output.tif --red 3 --nir 7
 ```
+
+Each command lists all its options with `--help`, for example:
+```bash
+geodev-index --help
+```
+
+### Python
+```python
+import numpy as np
+from geodev import nearest_band, normalized_difference, red_edge_position
+
+# NDVI from two reflectance arrays
+red = np.array([[500, 600]])
+nir = np.array([[3000, 2500]])
+ndvi = normalized_difference(nir, red)
+
+# Choose the band closest to 665 nm from a list of wavelengths
+band = nearest_band([492, 560, 665, 704, 740, 783, 833], target_nm=665)  # -> 3
+
+# Red-edge position (nm) from reflectance at 670, 700, 740 and 780 nm
+rep = red_edge_position(
+    np.array([400]), np.array([1000]), np.array([3400]), np.array([4000])
+)  # -> 720.0
+```
+
+## Project structure
+```
+src/geodev/        the package (indices, ndvi, rededge, wavelengths, windowed, zonal)
+tests/             pytest tests with small artificial rasters
+scripts/           one-off workflows (STAC search, Sentinel-2 composite, DESIS wavelength table)
+notebooks/         exploration and time series analysis
+config/            wavelength tables for Sentinel-2 and DESIS
+```
+
+## Development
+```bash
+pre-commit install          # run ruff and file checks before every commit
+python -m pytest -v         # run the tests
+ruff check . && ruff format --check .
+```
+
+## License
+MIT. See [LICENSE](LICENSE).
 
 ## Log
 - Day 1 (21 Dec 2026): Installed Git, VS Code and Miniforge; created the geodev environment; made my first commit.
@@ -37,3 +103,4 @@ geodev-ndvi input.tif output.tif --red 3 --nir 7
 - Day 17 (28 Dec 2026): Bands can now be selected by wavelength (`--red-nm`, `--nir-nm`, ...) from raster metadata or a CSV, with a safety check that refuses bands more than 20 nm away. Tested on Sentinel-2 (10 bands) and DESIS hyperspectral (235 bands, 402–999.5 nm; NDVI mean 0.86 over 242 km² of forest). Package version 0.5.0.
 - Day 18 (29 Dec 2026): Added red-edge indices: NDRE (`geodev-index --index ndre`) and the red-edge position (`geodev-rep`, linear four-point method, extrapolated values set to NaN), with a reusable `apply_windowed` helper and tests on artificial spectra. DESIS (June, Bavarian Forest): NDVI 0.859, NDRE 0.635, REP 722 nm (712–739 nm). Package version 0.6.0.
 - Day 19 (29 Dec 2026): Code quality: ruff for linting and formatting (configured in pyproject.toml), type hints on the core functions, an explicit public API (`__all__`), pre-commit hooks (ruff, newline and whitespace fixes, YAML check, large-file guard) and a ruff style check in CI.
+- Day 20 (30 Dec 2026): Documentation and first release: README with features, installation, usage and project structure; CHANGELOG; MIT license; tag v0.6.0 and GitHub Release.

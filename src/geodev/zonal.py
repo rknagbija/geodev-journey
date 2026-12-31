@@ -57,10 +57,15 @@ def main():
     parser.add_argument("boundary", help="Boundary file (GeoJSON, GeoPackage, shapefile...)")
     parser.add_argument("raster", help="Single-band raster, e.g. an NDVI GeoTIFF")
     parser.add_argument("output", help="Output GeoPackage (.gpkg)")
-    parser.add_argument("--cell-size", type=float, default=5000,
-                        help="Grid cell size in metres (default: 5000)")
-    parser.add_argument("--min-coverage", type=float, default=50,
-                        help="Minimum %% of valid pixels per cell (default: 50)")
+    parser.add_argument(
+        "--cell-size", type=float, default=5000, help="Grid cell size in metres (default: 5000)"
+    )
+    parser.add_argument(
+        "--min-coverage",
+        type=float,
+        default=50,
+        help="Minimum %% of valid pixels per cell (default: 50)",
+    )
     parser.add_argument("--map", help="Optional path for a PNG map")
     args = parser.parse_args()
 
@@ -86,9 +91,14 @@ def main():
     print(f"Saved: {args.output}")
 
     if args.map:
-        ax = result.plot(column="value_mean", cmap="RdYlGn", legend=True,
-                         edgecolor="grey", linewidth=0.3,
-                         missing_kwds={"color": "lightgrey", "label": "Not enough data"})
+        ax = result.plot(
+            column="value_mean",
+            cmap="RdYlGn",
+            legend=True,
+            edgecolor="grey",
+            linewidth=0.3,
+            missing_kwds={"color": "lightgrey", "label": "Not enough data"},
+        )
         boundary.boundary.plot(ax=ax, color="black", linewidth=0.8)
         ax.set_axis_off()
         ax.figure.savefig(args.map, dpi=150, bbox_inches="tight")
@@ -97,4 +107,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-    

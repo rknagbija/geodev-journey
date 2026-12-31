@@ -18,3 +18,4 @@ dependencies:
   - openpyxl
   - ruff
   - pre-commit
+  - libgdal-pg

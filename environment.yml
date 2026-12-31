@@ -19,3 +19,5 @@ dependencies:
   - ruff
   - pre-commit
   - libgdal-pg
+  - geoalchemy2
+  - osmnx

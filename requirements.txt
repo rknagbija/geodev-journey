@@ -8,7 +8,6 @@ pystac-client
 odc-stac
 dask
 rioxarray
-libgdal-pg
 sqlalchemy
 psycopg2-binary
 geoalchemy2

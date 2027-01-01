@@ -21,3 +21,6 @@ dependencies:
   - libgdal-pg
   - geoalchemy2
   - osmnx
+  - fastapi
+  - uvicorn
+  - httpx

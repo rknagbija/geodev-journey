@@ -11,3 +11,5 @@ rioxarray
 sqlalchemy
 psycopg2-binary
 geoalchemy2
+fastapi
+httpx

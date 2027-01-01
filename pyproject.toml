@@ -13,6 +13,7 @@ dependencies = ["numpy", "pandas", "rasterio", "geopandas", "rasterstats", "matp
 [project.optional-dependencies]
 dev = ["pytest"]
 db = ["sqlalchemy", "psycopg2-binary", "geoalchemy2"]
+api = ["fastapi", "uvicorn", "sqlalchemy", "psycopg2-binary"]
 
 [project.scripts]
 geodev-ndvi = "geodev.ndvi:main"
